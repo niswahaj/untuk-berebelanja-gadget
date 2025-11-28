@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ND GADGET — modern</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#FAFBFF;
+      --card:#FFFFFF;
+      --muted:#6B7280;
+      --accent:#7F9CF5;
+      --accent-2:#B6E3C9;
+      --glass: rgba(255,255,255,0.6);
+      --radius:16px;
+      --shadow: 0 6px 18px rgba(16,24,40,0.07);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg, #e9afca 0%, #de9fdd 100%);
+      color:#5b103a; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+    }
+
+    /* Top bar */
+    .topbar{
+      display:flex; align-items:center; gap:18px; justify-content:space-between; margin-bottom:20px;
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#d16ca2);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:var(--shadow)}
+    .brand h1{font-size:18px;margin:0}
+    .search{flex:1;max-width:640px;margin:0 20px;display:flex}
+    .search input{flex:1;padding:12px 16px;border-radius:12px;border:none;box-shadow:var(--shadow);outline:none;font-size:14px}
+
+    .actions{display:flex;align-items:center;gap:12px}
+    .profile{display:flex;align-items:center;gap:10px;padding:8px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);cursor:pointer}
+    .avatar{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:0 0 40px}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .profile-info{display:flex;flex-direction:column}
+    .profile-info .name{font-weight:600;font-size:13px}
+    .profile-info .meta{font-size:12px;color:var(--muted)}
+
+    .cart-btn{position:relative;background:linear-gradient(180deg,#6F8CF4,#5773E8);color:white;padding:10px 14px;border-radius:12px;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(88,101,255,0.18)}
+    .cart-count{position:absolute;top:-6px;right:-6px;background:#FF6B6B;color:white;width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+
+    /* Layout */
+    .container{display:grid;grid-template-columns:1fr 360px;gap:22px}
+    .catalog{padding:18px;border-radius:var(--radius);background:linear-gradient(180deg,rgba(105, 14, 92, 0.8),var(--card));box-shadow:var(--shadow)}
+    .sidebar{padding:18px;border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);height:fit-content}
+
+    /* Products */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 8px 22px rgba(15,23,42,0.04);display:flex;flex-direction:column;gap:10px}
+    .card .img{height:150px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#bd79a2,#FFF)}
+    .card .img img{width:100%;height:100%;object-fit:cover}
+    .title{font-weight:600;font-size:14px}
+    .price{font-weight:700;color:#bd3b82}
+    .meta{font-size:13px;color:var(--muted)}
+    .card .actions{display:flex;gap:8px;margin-top:auto}
+    .btn{padding:8px 10px;border-radius:10px;border:none;cursor:pointer}
+    .btn-outline{background:transparent;border:1px solid rgba(180, 139, 173, 0.06)}
+    .btn-primary{background:linear-gradient(180deg,var(--accent),#b58097);color:rgb(83, 55, 78)}
+
+    /* Sidebar: cart */
+    .cart-list{display:flex;flex-direction:column;gap:12px;max-height:420px;overflow:auto;padding-right:6px}
+    .cart-item{display:flex;gap:12px;align-items:center}
+    .cart-item img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+    .cart-item .cinfo{flex:1}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{padding:6px 8px;border-radius:8px;border:1px solid rgba(57, 19, 43, 0.06);background:white}
+
+    .total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700;font-size:18px}
+    .checkout{width:100%;margin-top:12px;padding:12px;border-radius:12px;border:none;background:linear-gradient(180deg,#e66eb6,#a86391);color:white;font-weight:700;cursor:pointer}
+
+    /* Profile dropdown */
+    .profile-dropdown{position:absolute;right:28px;top:86px;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:12px;min-width:220px}
+    .profile-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px}
+    .profile-row:hover{background:#6b2943}
+
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center}
+    .modal{background:var(--card);padding:18px;border-radius:14px;min-width:320px;max-width:520px}
+
+    /* Responsive */
+    @media (max-width:920px){
+      .container{grid-template-columns:1fr}
+      .topbar{flex-wrap:wrap}
+      .profile-dropdown{right:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">ND</div>
+      <div>
+        <h1>ND GADGET</h1>
+        <div style="font-size:13px;color:var(--muted)">LEVEL UP YOUR DIGITAL LIVE!</div>
+      </div>
+    </div>
+
+    <div class="search">
+      <input id="searchInput" placeholder="Cari produk, mis. ' iphone 17 promax'" />
+    </div>
+
+    <div class="actions">
+      <div class="profile" id="profileBtn" title="Profil">
+        <div class="avatar"><img src="https://i.pinimg.com/736x/fd/17/bf/fd17bfa3175384d33a53739187c42b0e.jpg" alt="avatar"></div>
+        <div class="profile-info"><div class="name">Niswahaj</div><div class="meta">Penjual</div></div>
+      </div>
+
+      <button class="cart-btn" id="openCart">Keranjang <span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </div>
+
+  <div class="container">
+    <main class="catalog">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 style="margin:0">Semua Produk</h2>
+        <div style="color:var(--muted)">Menampilkan <span id="productCount">0</span> produk</div>
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+    </main>
+
+    <aside class="sidebar">
+      <h3>Ringkasan Keranjang</h3>
+      <div class="cart-list" id="cartList">
+        <div style="color:var(--muted);">Keranjang kosong — tambahkan produk</div>
+      </div>
+      <div class="total"><div>Total</div><div id="totalPrice">Rp0</div></div>
+      <button class="checkout" id="checkoutBtn" disabled>Checkout</button>
+    </aside>
+  </div>
+
+  <!-- profile dropdown (mirip shopee kecil dan rapi) -->
+  <div id="profileDropdown" style="display:none;position:relative">
+    <div class="profile-dropdown" id="profileMenu">
+      <div class="profile-row"><div class="avatar" style="width:48px;height:48px"><img src="https://images.unsplash.com/photo-1545996124-1f6a5f7f8f3e?q=80&w=600&auto=format&fit=crop&crop=faces"/></div><div>
+        <div style="font-weight:700">Niswah</div>
+        <div style="font-size:13px;color:var(--muted)">Lihat profil & toko</div>
+      </div></div>
+      <div style="height:8px"></div>
+      <div class="profile-row" onclick="goToStore()">Toko Saya</div>
+      <div class="profile-row" onclick="editProfile()">Edit Profil</div>
+      <div class="profile-row" onclick="logout()">Keluar</div>
+    </div>
+  </div>
+
+  <!-- modal checkout -->
+  <div id="modal" style="display:none">
+    <div class="modal-backdrop">
+      <div class="modal">
+        <h3>Checkout</h3>
+        <div id="checkoutItems" style="max-height:240px;overflow:auto;margin-top:8px"></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-direction:column">
+          <input id="name" placeholder="Nama penerima" style="padding:10px;border-radius:8px;border:1px solid #E6E9F2" />
+          <input id="address" placeholder="Alamat lengkap" style="padding:10px;border-radius:8px;border:1px solid #E6E9F2" />
+          <div style="display:flex;gap:8px">
+            <input id="phone" placeholder="Nomor telepon" style="padding:10px;border-radius:8px;border:1px solid #E6E9F2;flex:1" />
+            <select id="shipping" style="padding:10px;border-radius:8px;border:1px solid #E6E9F2">
+              <option value="10">Reguler - Rp10.000</option>
+              <option value="25">Cepat - Rp25.000</option>
+            </select>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+            <div style="font-weight:700">Total</div>
+            <div id="checkoutTotal">Rp0</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button onclick="closeModal()" class="btn btn-outline" style="flex:1">Batal</button>
+            <button onclick="placeOrder()" class="btn btn-primary" style="flex:1">Bayar Sekarang</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample produk — sesuaikan sendiri
+    const products = [
+      {id:1,name:'samsung S25 ultra',price:16999000,image:'https://i.pinimg.com/736x/d9/82/12/d982123a83fe7a0f6c5ca92e5ea2d814.jpg'},
+      {id:2,name:'Smartwatch ',price:549000,image:'https://i.pinimg.com/736x/ef/bb/17/efbb17fc0cfc2be91f2c913c66676a5f.jpg'},
+      {id:3,name:'Powerbank 20000mAh',price:189000,image:'https://i.pinimg.com/736x/fe/50/2f/fe502fcc5cf9e9fd1dd54c6101886e6b.jpg'},
+      {id:4,name:'Bluetooth Speaker JBL',price:399000,image:'https://i.pinimg.com/1200x/00/86/38/008638c807b79cc2d450c6989d015189.jpg'},
+      {id:5,name:'Kabel Charger Fast',price:79000,image:'https://i.pinimg.com/1200x/d7/7d/2d/d77d2d7e8f2c3f3128bba5ad7a0be397.jpg'},
+      {id:6,name:'Case Silicone iPhone',price:99000,image:'https://i.pinimg.com/1200x/04/25/21/042521ff2ac19e046ad0be3f3a15027b.jpg'},
+      {id:7,name:'iphone 17 promax ',price:24000000,image:'https://i.pinimg.com/736x/31/51/3c/31513c813d803e41eaccc6e1a9861d59.jpg'},
+      {id:7,name:'VIVO Y19s',price:5000000,image:'https://i.pinimg.com/1200x/3a/3d/91/3a3d91049e4d2ef852c413ef048671c0.jpg'},
+      {id:8,name:'xiaomi 15 ',price:2000000,image:'https://i.pinimg.com/1200x/b1/f6/f2/b1f6f23d52bed20ddf4b67db4867e328.jpg'},
+
+
+    ];
+
+    // state keranjang
+    let cart = {};
+
+    const productGrid = document.getElementById('productGrid');
+    const productCount = document.getElementById('productCount');
+    const cartList = document.getElementById('cartList');
+    const cartCount = document.getElementById('cartCount');
+    const totalPriceEl = document.getElementById('totalPrice');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+
+    function formatRp(n){
+      return 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    }
+
+    function renderProducts(items){
+      productGrid.innerHTML = '';
+      items.forEach(p=>{
+        const el = document.createElement('div'); el.className='card';
+        el.innerHTML = `
+          <div class="img"><img src="${p.image}" alt="${p.name}"/></div>
+          <div class="title">${p.name}</div>
+          <div class="meta">Stok terbatas</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="price">${formatRp(p.price)}</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-outline" onclick="quickView(${p.id})">Lihat</button>
+              <button class="btn btn-primary" onclick="addToCart(${p.id})">Tambah</button>
+            </div>
+          </div>
+        `;
+        productGrid.appendChild(el);
+      });
+      productCount.innerText = items.length;
+    }
+
+    function quickView(id){
+      const p = products.find(x=>x.id===id);
+      alert(p.name + "\nHarga: " + formatRp(p.price));
+    }
+
+    function addToCart(id){
+      cart[id] = cart[id] ? cart[id] + 1 : 1;
+      renderCart();
+      animateCartButton();
+    }
+
+    function removeFromCart(id){
+      delete cart[id];
+      renderCart();
+    }
+
+    function changeQty(id,delta){
+      if(!cart[id]) return;
+      cart[id] += delta;
+      if(cart[id] <= 0) delete cart[id];
+      renderCart();
+    }
+
+    function renderCart(){
+      const ids = Object.keys(cart).map(x=>parseInt(x));
+      cartList.innerHTML = '';
+      if(ids.length===0){
+        cartList.innerHTML = '<div style="color:var(--muted);">Keranjang kosong — tambahkan produk</div>';
+        cartCount.innerText = 0;
+        totalPriceEl.innerText = 'Rp0';
+        checkoutBtn.disabled = true;
+        return;
+      }
+      let total = 0;
+      ids.forEach(id=>{
+        const p = products.find(x=>x.id===id);
+        const qty = cart[id];
+        total += p.price * qty;
+        const row = document.createElement('div'); row.className='cart-item';
+        row.innerHTML = `
+          <img src="${p.image}" />
+          <div class="cinfo">
+            <div style="font-weight:600">${p.name}</div>
+            <div style="color:var(--muted);font-size:13px">${formatRp(p.price)} x ${qty}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div class="qty">
+              <button onclick="changeQty(${id},-1)">-</button>
+              <div style="padding:6px 8px;border-radius:8px;background:#F3F6FF">${qty}</div>
+              <button onclick="changeQty(${id},1)">+</button>
+            </div>
+            <button onclick="removeFromCart(${id})" class="btn btn-outline" style="font-size:12px">Hapus</button>
+          </div>
+        `;
+        cartList.appendChild(row);
+      });
+      cartCount.innerText = ids.reduce((s,id)=>s+cart[id],0);
+      totalPriceEl.innerText = formatRp(total);
+      checkoutBtn.disabled = false;
+    }
+
+    function animateCartButton(){
+      const btn = document.getElementById('openCart');
+      btn.animate([
+        {transform:'translateY(-4px)'},
+        {transform:'translateY(0)'}
+      ],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', (e)=>{
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = products.filter(p=>p.name.toLowerCase().includes(q));
+      renderProducts(filtered);
+    });
+
+    // open profile menu
+    const profileBtn = document.getElementById('profileBtn');
+    const profileMenu = document.getElementById('profileDropdown');
+    profileBtn.addEventListener('click', ()=>{
+      profileMenu.style.display = profileMenu.style.display === 'none' ? 'block' : 'none';
+    });
+    document.addEventListener('click', (e)=>{
+      if(!profileBtn.contains(e.target) && !profileMenu.contains(e.target)){
+        profileMenu.style.display = 'none';
+      }
+    });
+
+    // checkout modal
+    const modal = document.getElementById('modal');
+    checkoutBtn.addEventListener('click', ()=>{
+      openModal();
+    });
+
+    function openModal(){
+      // populate items
+      const container = document.getElementById('checkoutItems');
+      container.innerHTML = '';
+      let total = 0;
+      Object.keys(cart).forEach(k=>{
+        const id = parseInt(k); const qty = cart[k];
+        const p = products.find(x=>x.id===id);
+        total += p.price * qty;
+        const d = document.createElement('div'); d.style.display='flex'; d.style.justifyContent='space-between'; d.style.marginBottom='6px'; d.innerHTML = `<div>${p.name} x ${qty}</div><div>${formatRp(p.price*qty)}</div>`;
+        container.appendChild(d);
+      });
+      document.getElementById('checkoutTotal').innerText = formatRp(total + 10000);
+      modal.style.display = 'block';
+    }
+    function closeModal(){modal.style.display='none'}
+
+    function placeOrder(){
+      const name = document.getElementById('name').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const ship = parseInt(document.getElementById('shipping').value);
+      if(!name || !address || !phone){alert('Lengkapi data penerima');return}
+      let subtotal = 0; Object.keys(cart).forEach(k=>{const p = products.find(x=>x.id==k); subtotal += p.price * cart[k]});
+      const grand = subtotal + ship*1000;
+      alert('Pesanan berhasil dibuat. Total: ' + formatRp(grand));
+      // clear cart
+      cart = {};
+      renderCart();
+      closeModal();
+    }
+
+    // small helpers for profile
+    function goToStore(){alert('Buka halaman toko (contoh)')}
+    function editProfile(){alert('Buka edit profil (contoh)')}
+    function logout(){alert('Logout (contoh)')}
+
+    // initial render
+    renderProducts(products);
+    renderCart();
+  </script>
+</body>
+</html>
+
+
